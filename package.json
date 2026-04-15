@@ -1,0 +1,12 @@
+{
+  "name": "tft-advisor-web",
+  "version": "1.0.0",
+  "description": "TFT Set 14 Coach — Interface Web",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

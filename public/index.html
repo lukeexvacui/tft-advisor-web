@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TFT Advisor — Set 14 Cyber City</title>
+<style>
+:root {
+  --bg:     #080810;
+  --bg2:    #0f0f1a;
+  --bg3:    #141420;
+  --border: #1c1c2e;
+  --border2:#252540;
+  --gold:   #c89b3c;
+  --golddim:#7a5f22;
+  --text:   #c0c0d8;
+  --dim:    #4a4a6a;
+  --bright: #e8e8f8;
+  --green:  #4ade80;
+  --yellow: #facc15;
+  --red:    #f87171;
+  --blue:   #60a5fa;
+  --purple: #a78bfa;
+  --orange: #fb923c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border2);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.logo { color: var(--gold); font-weight: 700; font-size: 15px; letter-spacing: 1px; }
+.logo span { color: var(--dim); font-weight: 400; font-size: 12px; }
+.header-stats { display: flex; gap: 16px; margin-left: auto; }
+.hstat { display: flex; flex-direction: column; align-items: center; }
+.hstat-label { font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: .5px; }
+.hstat-value { font-size: 14px; font-weight: 600; color: var(--bright); }
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--dim); display: inline-block; margin-right: 5px;
+  transition: background .3s;
+}
+.status-dot.live   { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.status-dot.mock   { background: var(--yellow); }
+.status-dot.error  { background: var(--red); }
+.status-text { font-size: 11px; color: var(--dim); }
+#btn-settings {
+  margin-left: 8px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); padding: 5px 12px; border-radius: 4px;
+  cursor: pointer; font-size: 12px;
+}
+#btn-settings:hover { border-color: var(--gold); color: var(--gold); }
+#btn-advise {
+  background: var(--golddim); border: 1px solid var(--gold);
+  color: var(--gold); padding: 5px 14px; border-radius: 4px;
+  cursor: pointer; font-size: 12px; font-weight: 600;
+}
+#btn-advise:hover { background: var(--gold); color: var(--bg); }
+#btn-advise:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ── MAIN GRID ── */
+.main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 200px 1fr 195px;
+  gap: 0;
+  overflow: hidden;
+}
+.panel {
+  overflow-y: auto;
+  padding: 10px;
+  border-right: 1px solid var(--border);
+}
+.panel:last-child { border-right: none; }
+
+/* scrollbar */
+.panel::-webkit-scrollbar { width: 4px; }
+.panel::-webkit-scrollbar-track { background: transparent; }
+.panel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* ── CARDS ── */
+.section { margin-bottom: 12px; }
+.section-title {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--golddim);
+  margin-bottom: 6px; padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+}
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+}
+
+/* ── STATS ROW ── */
+.stats-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.stat-pill {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 3px; padding: 3px 8px;
+  font-size: 12px; font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+.stat-pill .label { font-size: 9px; font-weight: 400; color: var(--dim); text-transform: uppercase; }
+.gold-val  { color: var(--gold); }
+.hp-val    { color: var(--green); }
+.hp-val.mid{ color: var(--yellow); }
+.hp-val.low{ color: var(--red); }
+.level-val { color: var(--blue); }
+.stage-val { color: var(--purple); }
+.streak-pos{ color: var(--green); }
+.streak-neg{ color: var(--red); }
+
+/* ── UNIT CARD (visual com portrait) ── */
+.units-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+.ucard {
+  width: 66px; height: 66px; border-radius: 6px;
+  overflow: hidden; position: relative;
+  border: 2px solid var(--border2); flex-shrink: 0;
+  display: inline-block; vertical-align: top; cursor: default;
+  background: var(--bg3);
+}
+.ucard img {
+  width: 100%; height: 110%;
+  object-fit: cover; object-position: center 5%;
+  display: block; pointer-events: none;
+}
+.ucard .uc-noimg {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 900; color: rgba(255,255,255,.12);
+  letter-spacing: -1px;
+}
+.ucard .uc-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.9) 0%, rgba(0,0,0,.05) 55%, transparent 100%);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 3px 4px; pointer-events: none;
+}
+.ucard .uc-stars {
+  position: absolute; top: 2px; right: 3px;
+  color: var(--gold); font-size: 10px; letter-spacing: -2px;
+  text-shadow: 0 0 4px rgba(0,0,0,.9); line-height: 1;
+}
+.ucard .uc-name {
+  font-size: 9px; font-weight: 700; color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.3;
+}
+.ucard .uc-items { display: flex; gap: 2px; margin-top: 2px; flex-wrap: wrap; }
+.item-pip {
+  width: 15px; height: 15px; border-radius: 2px;
+  background: rgba(0,0,0,.8); border: 1px solid rgba(255,220,80,.35);
+  font-size: 7px; font-weight: 700; color: #e0c860;
+  display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+.ucard.cost1 { border-color: #383838; }
+.ucard.cost2 { border-color: #28622a; }
+.ucard.cost3 { border-color: #183e72; }
+.ucard.cost4 { border-color: #5a1888; }
+.ucard.cost5 { border-color: #9a5800; box-shadow: 0 0 8px rgba(200,140,0,.3); }
+
+/* ── SHOP ── */
+.shop-slot {
+  display: flex; align-items: center; gap: 6px;
+  padding: 3px 6px; border-radius: 3px;
+  background: var(--bg3); margin-bottom: 3px;
+  border: 1px solid var(--border);
+}
+.shop-slot.has-copies { border-color: var(--golddim); }
+.shop-cost { font-size: 10px; color: var(--gold); font-weight: 700; min-width: 14px; }
+.shop-name { font-size: 12px; color: var(--bright); flex: 1; }
+.shop-copies { font-size: 10px; color: var(--blue); }
+
+/* ── ADVICE PANEL ── */
+#phase-action {
+  font-size: 18px; font-weight: 700; color: var(--gold);
+  line-height: 1.3; margin-bottom: 10px;
+  padding: 12px 14px;
+  background: var(--bg2); border-left: 3px solid var(--gold);
+  border-radius: 0 5px 5px 0;
+}
+.comp-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+}
+.comp-name { font-size: 13px; color: var(--bright); font-weight: 600; }
+.tier-badge {
+  padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: 700;
+}
+.tier-S { background: #3d1a5a; color: var(--purple); border: 1px solid var(--purple); }
+.tier-A { background: #1a2a5a; color: var(--blue);   border: 1px solid var(--blue); }
+.tier-B { background: #1a3a1a; color: var(--green);  border: 1px solid var(--green); }
+.conf-badge {
+  margin-left: auto; font-size: 10px; display: flex; align-items: center; gap: 4px;
+}
+.conf-dot { width: 7px; height: 7px; border-radius: 50%; }
+.conf-high   .conf-dot { background: var(--green); }
+.conf-medium .conf-dot { background: var(--yellow); }
+.conf-low    .conf-dot { background: var(--red); }
+
+.priority-card {
+  border-radius: 5px; padding: 9px 11px; margin-bottom: 7px;
+  border-left: 3px solid;
+}
+.priority-card.p1 { background: #161218; border-color: var(--gold); }
+.priority-card.p2 { background: #101820; border-color: var(--blue); }
+.priority-card.p3 { background: #0f0f18; border-color: var(--dim); }
+.priority-num {
+  font-size: 9px; text-transform: uppercase; letter-spacing: 1px;
+  font-weight: 700; color: var(--dim); margin-bottom: 3px;
+}
+.priority-card.p1 .priority-num { color: var(--golddim); }
+.priority-card.p2 .priority-num { color: #2a5a8a; }
+.priority-action { font-size: 13px; font-weight: 600; color: var(--bright); }
+.priority-reason { font-size: 11px; color: var(--dim); margin-top: 3px; }
+
+.info-row {
+  display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+}
+.info-card {
+  flex: 1; min-width: 140px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 5px; padding: 7px 10px;
+}
+.info-card-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin-bottom: 3px; }
+.info-card-value { font-size: 12px; color: var(--text); line-height: 1.4; }
+.info-card.threat .info-card-value { color: var(--orange); }
+.info-card.pivot  .info-card-value { color: var(--purple); }
+.info-card.positioning .info-card-value { color: var(--blue); }
+
+.contested-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.contested-chip {
+  background: #2a1a00; border: 1px solid var(--golddim);
+  border-radius: 3px; padding: 2px 7px;
+  font-size: 11px; color: var(--gold);
+}
+
+/* ── OPPONENTS ── */
+.opp-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 5px; padding: 7px 8px; margin-bottom: 6px;
+}
+.opp-header { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.opp-name   { font-size: 12px; font-weight: 600; color: var(--bright); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opp-level  { font-size: 10px; color: var(--blue); }
+.opp-hp     { font-size: 11px; font-weight: 700; }
+.opp-hp.high{ color: var(--green); }
+.opp-hp.mid { color: var(--yellow); }
+.opp-hp.low { color: var(--red); }
+.hp-bar { height: 3px; border-radius: 2px; background: var(--border2); margin-bottom: 5px; }
+.hp-bar-fill { height: 100%; border-radius: 2px; transition: width .3s; }
+.hp-bar-fill.high{ background: var(--green); }
+.hp-bar-fill.mid { background: var(--yellow); }
+.hp-bar-fill.low { background: var(--red); }
+.opp-traits { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 4px; }
+.opp-trait  { background: var(--bg3); border: 1px solid var(--border2); border-radius: 3px; padding: 1px 5px; font-size: 9px; color: var(--dim); }
+.opp-board  { font-size: 10px; color: var(--dim); line-height: 1.5; }
+.opp-board b{ color: var(--text); font-weight: 500; }
+
+/* ── SETTINGS MODAL ── */
+#settings-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.7); z-index: 100;
+  align-items: center; justify-content: center;
+}
+#settings-overlay.open { display: flex; }
+#settings-box {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 24px; width: 360px; max-width: 95vw;
+}
+.settings-title {
+  font-size: 16px; font-weight: 700; color: var(--bright);
+  margin-bottom: 18px;
+}
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 11px; color: var(--dim); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .5px; }
+.form-group input, .form-group select {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); padding: 8px 10px; border-radius: 4px; font-size: 13px;
+  outline: none;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+.form-check { display: flex; align-items: center; gap: 8px; }
+.form-check input[type=checkbox] { width: auto; }
+.form-actions { display: flex; gap: 8px; margin-top: 20px; }
+.btn-primary {
+  flex: 1; background: var(--gold); border: none; color: var(--bg);
+  padding: 9px; border-radius: 4px; font-size: 13px; font-weight: 700;
+  cursor: pointer;
+}
+.btn-primary:hover { background: var(--golddim); color: var(--text); }
+.btn-secondary {
+  background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
+  padding: 9px 16px; border-radius: 4px; font-size: 13px; cursor: pointer;
+}
+.btn-secondary:hover { border-color: var(--dim); }
+
+/* ── LOADING / EMPTY STATES ── */
+.empty-state { color: var(--dim); font-size: 12px; padding: 10px 0; text-align: center; }
+.loading { color: var(--golddim); font-size: 12px; }
+.error-msg { color: var(--red); font-size: 12px; padding: 8px; background: #1a0505; border-radius: 4px; border: 1px solid #3a0a0a; }
+
+/* ── BOARD EDITOR MODAL ── */
+#board-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.88); z-index: 200;
+  align-items: flex-start; justify-content: center;
+  overflow-y: auto; padding: 20px;
+}
+#board-overlay.open { display: flex; }
+#board-box {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 20px 24px;
+  width: 100%; max-width: 900px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.board-header {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.board-title { font-size: 16px; font-weight: 700; color: var(--bright); flex: 1; }
+.board-hint  { font-size: 11px; color: var(--dim); }
+#btn-pos-advice {
+  background: var(--golddim); border: 1px solid var(--gold);
+  color: var(--gold); padding: 6px 14px; border-radius: 4px;
+  cursor: pointer; font-size: 12px; font-weight: 600;
+}
+#btn-pos-advice:hover { background: var(--gold); color: var(--bg); }
+#btn-pos-advice:disabled { opacity: .4; cursor: not-allowed; }
+#btn-board-reset {
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--dim); padding: 6px 12px; border-radius: 4px;
+  cursor: pointer; font-size: 12px;
+}
+#btn-board-reset:hover { color: var(--text); }
+#btn-close-board {
+  background: transparent; border: 1px solid var(--border2);
+  color: var(--dim); padding: 6px 10px; border-radius: 4px;
+  cursor: pointer; font-size: 13px;
+}
+#btn-close-board:hover { color: var(--red); border-color: var(--red); }
+
+/* Grid layout */
+.board-layout { display: flex; gap: 20px; flex-wrap: wrap; }
+.board-left   { flex: 0 0 auto; }
+.board-right  { flex: 1; min-width: 220px; }
+
+/* Rows */
+.board-grid   { display: flex; flex-direction: column; gap: 5px; }
+.board-row    { display: flex; align-items: center; gap: 5px; }
+.board-row.offset { padding-left: 40px; }
+.row-label {
+  font-size: 9px; color: var(--dim); text-transform: uppercase;
+  letter-spacing: .5px; width: 36px; text-align: right;
+  flex-shrink: 0; padding-right: 4px;
+}
+
+/* Cells */
+.tft-cell {
+  width: 72px; height: 72px; border-radius: 8px;
+  border: 2px solid var(--border); overflow: hidden;
+  position: relative; cursor: pointer; flex-shrink: 0;
+  background: var(--bg3);
+  transition: border-color .12s, box-shadow .12s;
+  user-select: none;
+}
+.tft-cell:hover:not(.selected) { border-color: var(--border2); }
+.tft-cell.selected   { border-color: var(--gold) !important; box-shadow: 0 0 10px rgba(200,155,60,.5); }
+.tft-cell.cost1 { border-color: #303030; }
+.tft-cell.cost2 { border-color: #1f5c1f; }
+.tft-cell.cost3 { border-color: #1a3a60; }
+.tft-cell.cost4 { border-color: #4a1470; }
+.tft-cell.cost5 { border-color: #7a4800; box-shadow: 0 0 6px rgba(180,120,0,.25); }
+.tft-cell img.ci {
+  width: 100%; height: 112%;
+  object-fit: cover; object-position: center 5%;
+  pointer-events: none; display: block;
+}
+.tft-cell .co { /* overlay */
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.9) 0%, transparent 55%);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 2px 3px; pointer-events: none;
+}
+.tft-cell .cs { /* stars */
+  position: absolute; top: 2px; right: 3px;
+  color: var(--gold); font-size: 10px; letter-spacing: -2px;
+  text-shadow: 0 0 4px rgba(0,0,0,.9);
+}
+.tft-cell .cn { /* name */
+  font-size: 9px; font-weight: 700; color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,1);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tft-cell .ci-none { /* no image */
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 900; color: rgba(255,255,255,.1);
+}
+/* Bench cell */
+.bench-cell {
+  width: 72px; height: 72px; border-radius: 8px;
+  border: 2px dashed var(--border2); overflow: hidden;
+  position: relative; cursor: pointer; flex-shrink: 0;
+  background: var(--bg3); transition: border-color .12s;
+  user-select: none;
+}
+.bench-cell.filled   { border-style: solid; }
+.bench-cell.selected { border-color: var(--gold) !important; box-shadow: 0 0 10px rgba(200,155,60,.5); }
+.bench-cell.cost1 { border-color: #303030; }
+.bench-cell.cost2 { border-color: #1f5c1f; }
+.bench-cell.cost3 { border-color: #1a3a60; }
+.bench-cell.cost4 { border-color: #4a1470; }
+.bench-cell.cost5 { border-color: #7a4800; }
+
+/* Bench */
+.bench-section  { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.bench-label    { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--golddim); margin-bottom: 6px; }
+.bench-row      { display: flex; gap: 5px; flex-wrap: wrap; }
+.bench-cell     {
+  width: 72px; height: 72px; border-radius: 8px;
+  background: var(--bg3); border: 2px dashed var(--border2);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: pointer; transition: border-color .12s;
+  font-size: 10px; text-align: center; padding: 4px; gap: 1px;
+  user-select: none;
+}
+.bench-cell.filled   { border-style: solid; }
+.bench-cell.selected { border-color: var(--gold) !important; background: #1e1600; }
+
+/* Positioning advice panel */
+.pos-advice-box {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 12px 14px; min-height: 100px;
+}
+.pos-advice-title { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--golddim); margin-bottom: 8px; }
+#pos-advice-text  { font-size: 12px; color: var(--text); line-height: 1.6; white-space: pre-wrap; }
+
+/* ── OPPONENT MINI PORTRAIT ── */
+.opp-board-row { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 4px; }
+.opp-mini {
+  width: 36px; height: 36px; border-radius: 4px;
+  overflow: hidden; position: relative;
+  border: 1px solid var(--border2); flex-shrink: 0;
+  background: var(--bg3);
+}
+.opp-mini img {
+  width: 100%; height: 110%;
+  object-fit: cover; object-position: center 5%;
+  display: block; pointer-events: none;
+}
+.opp-mini .om-star {
+  position: absolute; bottom: 1px; right: 1px;
+  font-size: 7px; color: var(--gold); letter-spacing: -2px;
+  text-shadow: 0 0 3px #000; line-height: 1;
+}
+.opp-mini.cost2 { border-color: #1e4e1e; }
+.opp-mini.cost3 { border-color: #16305a; }
+.opp-mini.cost4 { border-color: #3e1268; }
+.opp-mini.cost5 { border-color: #6a3e00; }
+.opp-mini .om-init {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 900; color: rgba(255,255,255,.25);
+}
+.tft-cell .ci-items { display: flex; gap: 1px; flex-wrap: wrap; margin-top: 1px; }
+.bench-cell .ci-items { display: flex; gap: 1px; flex-wrap: wrap; margin-top: 1px; }
+
+/* ── POLLING INDICATOR ── */
+#polling-bar {
+  height: 2px; background: var(--golddim);
+  transition: width 0.1s linear; width: 0%;
+}
+</style>
+</head>
+<body>
+
+<!-- Settings Modal -->
+<div id="settings-overlay">
+  <div id="settings-box">
+    <div class="settings-title">⚙ Configurações</div>
+    <div class="form-group">
+      <label>Provider</label>
+      <select id="cfg-provider" onchange="onProviderChange()">
+        <option value="anthropic">Anthropic (Claude)</option>
+        <option value="gemini">Google Gemini</option>
+        <option value="openai">OpenAI</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>API Key</label>
+      <input type="password" id="cfg-apikey" placeholder="sk-ant-... | AIza... | sk-...">
+    </div>
+    <div class="form-group">
+      <label>Modelo</label>
+      <select id="cfg-model"></select>
+    </div>
+    <div class="form-group">
+      <label>Intervalo de polling (segundos)</label>
+      <input type="number" id="cfg-interval" min="3" max="60" value="5">
+    </div>
+    <div class="form-group">
+      <div class="form-check">
+        <input type="checkbox" id="cfg-mock">
+        <label for="cfg-mock" style="margin:0;text-transform:none;font-size:13px">Modo mock (sem o jogo)</label>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="saveSettings()">Salvar e Fechar</button>
+      <button class="btn-secondary" onclick="closeSettings()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Board Editor Modal -->
+<div id="board-overlay">
+  <div id="board-box">
+    <div class="board-header">
+      <span class="board-title">⬡ Tabuleiro</span>
+      <span class="board-hint">Clique uma unidade → clique uma célula para mover</span>
+      <button id="btn-board-reset" onclick="resetBoardFromState()">↺ Resetar</button>
+      <button id="btn-close-board" onclick="closeBoard()">✕</button>
+    </div>
+    <div class="board-layout">
+      <div class="board-left">
+        <div class="board-grid" id="tft-board-grid"></div>
+        <div class="bench-section">
+          <div class="bench-label">Banco</div>
+          <div class="bench-row" id="tft-bench-row"></div>
+        </div>
+      </div>
+      <div class="board-right">
+        <div class="pos-advice-box">
+          <div class="pos-advice-title">Conselho de Posicionamento</div>
+          <div id="pos-advice-text" style="color:var(--dim);font-size:11px">Aguardando estado do jogo para analisar posicionamento...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Polling progress bar -->
+<div id="polling-bar"></div>
+
+<!-- Header -->
+<header>
+  <div class="logo">TFT ADVISOR <span>◆ Set 14 Cyber City</span></div>
+  <span><span class="status-dot" id="status-dot"></span><span class="status-text" id="status-text">Aguardando...</span></span>
+  <div class="header-stats">
+    <div class="hstat"><span class="hstat-label">Gold</span><span class="hstat-value gold-val" id="h-gold">—</span></div>
+    <div class="hstat"><span class="hstat-label">Level</span><span class="hstat-value level-val" id="h-level">—</span></div>
+    <div class="hstat"><span class="hstat-label">HP</span><span class="hstat-value" id="h-hp">—</span></div>
+    <div class="hstat"><span class="hstat-label">Stage</span><span class="hstat-value stage-val" id="h-stage">—</span></div>
+    <div class="hstat"><span class="hstat-label">Vivos</span><span class="hstat-value" id="h-alive">—</span></div>
+  </div>
+  <button id="btn-board" onclick="openBoard()" style="background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px" onmouseover="this.style.borderColor='var(--purple)';this.style.color='var(--purple)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text)'">⬡ Tabuleiro</button>
+  <button id="btn-settings" onclick="openSettings()">⚙ Config</button>
+</header>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- LEFT: Game State -->
+  <div class="panel" id="state-panel">
+    <div class="section">
+      <div class="section-title">Tabuleiro</div>
+      <div class="units-wrap" id="board-units"><div class="empty-state">—</div></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Banco</div>
+      <div class="units-wrap" id="bench-units"><div class="empty-state">—</div></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Loja</div>
+      <div id="shop-slots"><div class="empty-state">—</div></div>
+    </div>
+    <div class="section">
+      <div class="section-title">Traits Ativos</div>
+      <div class="units-wrap" id="traits-list"><div class="empty-state">—</div></div>
+    </div>
+  </div>
+
+  <!-- CENTER: Advice -->
+  <div class="panel" id="advice-panel">
+    <div id="advice-content">
+      <div class="empty-state" style="margin-top:80px;font-size:14px">
+        Aguardando estado do jogo...<br>
+        <span style="font-size:11px;color:var(--dim)">O advisor analisa automaticamente a cada mudança de fase ou gold.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Opponents -->
+  <div class="panel" id="opponents-panel">
+    <div class="section-title">Oponentes</div>
+    <div id="opponents-list"><div class="empty-state">—</div></div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================================
+// MODELS
+// ============================================================================
+const MODELS = {
+  anthropic: ['claude-opus-4-5','claude-sonnet-4-6','claude-haiku-4-5-20251001'],
+  gemini:    ['gemini-2.5-pro-preview-03-25','gemini-2.0-flash','gemini-2.0-flash-lite','gemini-1.5-flash','gemini-1.5-flash-8b','gemini-1.5-pro'],
+  openai:    ['gpt-4.1-mini','gpt-4o-mini','gpt-4.1-nano','gpt-4o','gpt-4.1'],
+};
+
+// ============================================================================
+// STATE
+// ============================================================================
+let pollingTimer    = null;
+let progressTimer   = null;
+let lastPhase       = null;
+let lastGold        = -1;
+let lastAdviceTime  = 0;
+let pollingInterval = 5;
+let currentState    = null;
+let isAdvising      = false;
+
+// ============================================================================
+// SETTINGS
+// ============================================================================
+function onProviderChange() {
+  const prov  = document.getElementById('cfg-provider').value;
+  const sel   = document.getElementById('cfg-model');
+  sel.innerHTML = MODELS[prov].map(m => `<option value="${m}">${m}</option>`).join('');
+}
+
+async function openSettings() {
+  const cfg = await fetch('/api/config').then(r => r.json());
+  document.getElementById('cfg-provider').value  = cfg.provider || 'anthropic';
+  document.getElementById('cfg-apikey').value    = cfg.api_key  || '';
+  document.getElementById('cfg-interval').value  = cfg.interval || 5;
+  document.getElementById('cfg-mock').checked    = !!cfg.use_mock;
+  onProviderChange();
+  document.getElementById('cfg-model').value = cfg.model || MODELS[cfg.provider||'anthropic'][0];
+  document.getElementById('settings-overlay').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settings-overlay').classList.remove('open');
+}
+
+async function saveSettings() {
+  const cfg = {
+    provider: document.getElementById('cfg-provider').value,
+    api_key:  document.getElementById('cfg-apikey').value.trim(),
+    model:    document.getElementById('cfg-model').value,
+    interval: parseInt(document.getElementById('cfg-interval').value) || 5,
+    use_mock: document.getElementById('cfg-mock').checked,
+  };
+  await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(cfg) });
+  pollingInterval = cfg.interval;
+  closeSettings();
+  startPolling();
+}
+
+// ============================================================================
+// POLLING
+// ============================================================================
+function startPolling() {
+  stopPolling();
+  pollOnce();
+  scheduleNext();
+}
+
+function stopPolling() {
+  clearTimeout(pollingTimer);
+  clearInterval(progressTimer);
+  document.getElementById('polling-bar').style.width = '0%';
+}
+
+function scheduleNext() {
+  let elapsed = 0;
+  const step = 200;
+  clearInterval(progressTimer);
+  progressTimer = setInterval(() => {
+    elapsed += step;
+    const pct = Math.min((elapsed / (pollingInterval * 1000)) * 100, 100);
+    document.getElementById('polling-bar').style.width = pct + '%';
+  }, step);
+  pollingTimer = setTimeout(() => { pollOnce(); scheduleNext(); }, pollingInterval * 1000);
+}
+
+async function pollOnce() {
+  const dot  = document.getElementById('status-dot');
+  const text = document.getElementById('status-text');
+  try {
+    const data = await fetch('/api/state').then(r => r.json());
+    if (!data.ok) {
+      dot.className = 'status-dot error';
+      text.textContent = data.error.slice(0, 60);
+      return;
+    }
+    const state = data.state;
+    currentState = state;
+    const cfg = await fetch('/api/config').then(r => r.json());
+    dot.className  = 'status-dot ' + (cfg.use_mock ? 'mock' : 'live');
+    text.textContent = cfg.use_mock ? 'Mock ativo' : `Conectado — Stage ${state.stage}-${state.round_in_stage}`;
+    renderState(state);
+
+    const now = Date.now();
+    const cooldown   = (now - lastAdviceTime) >= 3000;
+    const phaseChg   = state.phase !== lastPhase && state.phase !== 'unknown';
+    const goldChg    = Math.abs(state.gold - lastGold) >= 2;
+    const isFirst    = lastPhase === null;
+
+    if (cooldown && (phaseChg || goldChg || isFirst)) {
+      lastAdviceTime = now;
+      await requestAdvice(state);
+      // dispara posicionamento automático na fase de planejamento
+      if (boardIsOpen() && (phaseChg && state.phase === 'planning' || isFirst)) {
+        schedulePositioning(500);
+      }
+    }
+
+    lastPhase = state.phase;
+    lastGold  = state.gold;
+  } catch(e) {
+    dot.className = 'status-dot error';
+    text.textContent = 'Erro ao conectar ao servidor';
+  }
+}
+
+// ============================================================================
+// RENDER STATE
+// ============================================================================
+const stars = n => '<span style="color:var(--gold)">' + '★'.repeat(Math.min(n,3)) + '</span>';
+const costClass = n => `cost${Math.min(n||1,5)}`;
+const hpClass = hp => hp > 60 ? 'high' : hp > 30 ? 'mid' : 'low';
+
+function renderUnit(u) {
+  const img   = champImg(u.name);
+  const init  = u.name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+  const starStr = '★'.repeat(u.tier||1);
+  const items = (u.items||[]).map(itemPip).join('');
+  const noImgStyle = img ? ' style="display:none"' : '';
+  const imgTag = img ? `<img src="${img}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '';
+  return `<div class="ucard ${costClass(u.cost)}">
+    ${imgTag}
+    <div class="uc-noimg"${noImgStyle}>${init}</div>
+    <div class="uc-overlay">
+      <span class="uc-stars">${starStr}</span>
+      <span class="uc-name">${u.name}</span>
+      ${items ? `<div class="uc-items">${items}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderState(s) {
+  // Header stats
+  document.getElementById('h-gold').textContent  = s.gold + 'g';
+  document.getElementById('h-level').textContent = 'Lv' + s.level;
+  const hpEl = document.getElementById('h-hp');
+  hpEl.textContent  = s.hp;
+  hpEl.className    = 'hstat-value ' + hpClass(s.hp) + '-val';
+  document.getElementById('h-stage').textContent = `${s.stage}-${s.round_in_stage}`;
+  document.getElementById('h-alive').textContent = s.players_alive;
+
+  // Board
+  document.getElementById('board-units').innerHTML =
+    s.board.length ? s.board.map(renderUnit).join('') : '<div class="empty-state">vazio</div>';
+
+  // Bench
+  document.getElementById('bench-units').innerHTML =
+    s.bench.length ? s.bench.map(renderUnit).join('') : '<div class="empty-state">vazio</div>';
+
+  // Shop
+  document.getElementById('shop-slots').innerHTML = (s.shop||[]).filter(sl=>sl.unit_name)
+    .map(sl => `<div class="shop-slot ${sl.owned_copies>0?'has-copies':''}">
+      <span class="shop-cost">${sl.cost}g</span>
+      <span class="shop-name">${sl.unit_name}</span>
+      ${sl.owned_copies>0 ? `<span class="shop-copies">×${sl.owned_copies}</span>` : ''}
+    </div>`).join('') || '<div class="empty-state">—</div>';
+
+  // Traits
+  const traits = Object.entries(s.active_traits||{}).sort(([,a],[,b])=>b-a);
+  document.getElementById('traits-list').innerHTML = traits.length
+    ? traits.map(([t,n]) => `<div class="opp-trait" style="font-size:11px;padding:3px 7px">${t} <b style="color:var(--text)">${n}</b></div>`).join('')
+    : '<div class="empty-state">nenhuma</div>';
+
+  // Opponents
+  document.getElementById('opponents-list').innerHTML =
+    s.opponents.sort((a,b)=>b.hp-a.hp).map(o => {
+      const cls    = hpClass(o.hp);
+      const pct    = Math.min(100, Math.round(o.hp / 100 * 100));
+      const traits = Object.entries(o.active_traits||{}).filter(([,v])=>v>0)
+        .sort(([,a],[,b])=>b-a).slice(0,4)
+        .map(([t,n]) => `<span class="opp-trait">${t} ${n}</span>`).join('');
+      const board = (o.board||[]).slice(0,8).map(u => {
+        const img  = champImg(u.name);
+        const init = u.name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+        const star = (u.tier||1) > 1 ? `<span class="om-star">${'★'.repeat(u.tier)}</span>` : '';
+        const noImgStyle = img ? ' style="display:none"' : '';
+        const imgTag = img ? `<img src="${img}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '';
+        return `<div class="opp-mini ${costClass(u.cost)}" title="${u.name}${u.tier>1?' '+'★'.repeat(u.tier):''}">
+          ${imgTag}
+          <div class="om-init"${noImgStyle}>${init}</div>
+          ${star}
+        </div>`;
+      }).join('');
+      return `<div class="opp-card">
+        <div class="opp-header">
+          <span class="opp-name">${o.name}</span>
+          <span class="opp-level">Lv${o.level}</span>
+          <span class="opp-hp ${cls}">${o.hp}</span>
+        </div>
+        <div class="hp-bar"><div class="hp-bar-fill ${cls}" style="width:${pct}%"></div></div>
+        <div class="opp-traits">${traits}</div>
+        ${board ? `<div class="opp-board-row">${board}</div>` : ''}
+      </div>`;
+    }).join('') || '<div class="empty-state">—</div>';
+}
+
+// ============================================================================
+// RENDER ADVICE
+// ============================================================================
+function renderAdvice(a) {
+  const tierBadge = a.current_comp_name && a.current_comp_name !== '?' && a.current_comp_name !== 'sem comp definida'
+    ? '' : '';
+
+  const tierMatch = (META_COMPS||[]).find(c => a.current_comp_name?.includes(c.name));
+  const tier = tierMatch?.tier || '';
+  const tierHtml = tier ? `<span class="tier-badge tier-${tier}">${tier}</span>` : '';
+
+  const contested = (a.contested_units||[]).length
+    ? `<div class="section">
+        <div class="section-title">Unidades Contestadas</div>
+        <div class="contested-chips">${a.contested_units.map(u=>`<span class="contested-chip">${u}</span>`).join('')}</div>
+      </div>` : '';
+
+  const infoCards = [
+    a.economy_note   ? `<div class="info-card"><div class="info-card-label">Economia</div><div class="info-card-value">${a.economy_note}</div></div>` : '',
+    a.opponent_threat? `<div class="info-card threat"><div class="info-card-label">Ameaça</div><div class="info-card-value">${a.opponent_threat}</div></div>` : '',
+    a.pivot_suggestion?`<div class="info-card pivot"><div class="info-card-label">Pivot</div><div class="info-card-value">${a.pivot_suggestion}</div></div>` : '',
+    a.positioning_tip? `<div class="info-card positioning"><div class="info-card-label">Posicionamento</div><div class="info-card-value">${a.positioning_tip}</div></div>` : '',
+  ].filter(Boolean);
+
+  const pCard = (p, cls, label) => !p ? '' :
+    `<div class="priority-card ${cls}">
+      <div class="priority-num">${label}</div>
+      <div class="priority-action">${p.action}</div>
+      ${p.reason ? `<div class="priority-reason">${p.reason}</div>` : ''}
+    </div>`;
+
+  document.getElementById('advice-content').innerHTML = `
+    <div id="phase-action">${a.phase_action || '...'}</div>
+    <div class="comp-row">
+      ${tierHtml}
+      <span class="comp-name">${a.current_comp_name || '—'}</span>
+      <span class="conf-badge conf-${a.confidence||'low'}">
+        <span class="conf-dot"></span>
+        <span style="color:var(--dim);font-size:10px">${{high:'Alta',medium:'Média',low:'Baixa'}[a.confidence]||a.confidence}</span>
+      </span>
+    </div>
+    <div class="section">
+      <div class="section-title">Prioridades</div>
+      ${pCard(a.priority_1,'p1','Prioridade 1')}
+      ${pCard(a.priority_2,'p2','Prioridade 2')}
+      ${pCard(a.priority_3,'p3','Prioridade 3')}
+    </div>
+    ${infoCards.length ? `<div class="info-row">${infoCards.join('')}</div>` : ''}
+    ${contested}
+  `;
+}
+
+// ============================================================================
+// REQUEST ADVICE
+// ============================================================================
+async function requestAdvice(state) {
+  if (isAdvising) return;
+  const s = state || currentState;
+  if (!s) return;
+  isAdvising = true;
+  document.getElementById('advice-content').innerHTML = '<div class="loading">Analisando...</div>';
+
+  try {
+    const res = await fetch('/api/advise', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ state: s }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      renderAdvice(data.advice);
+    } else {
+      document.getElementById('advice-content').innerHTML =
+        `<div class="error-msg">${data.error}</div>`;
+    }
+  } catch(e) {
+    document.getElementById('advice-content').innerHTML =
+      `<div class="error-msg">Erro ao chamar o servidor: ${e.message}</div>`;
+  } finally {
+    isAdvising = false;
+  }
+}
+
+// ============================================================================
+// CHAMPION IMAGES — Data Dragon
+// ============================================================================
+const DD = 'https://ddragon.leagueoflegends.com/cdn/15.1.1/img/champion/';
+const CHAMP_KEY = {
+  'Alistar':'Alistar','Dr. Mundo':'DrMundo','Jax':'Jax','Kindred':'Kindred',
+  "Kog'Maw":'KogMaw','Morgana':'Morgana','Nidalee':'Nidalee','Poppy':'Poppy',
+  'Seraphine':'Seraphine','Shaco':'Shaco','Sylas':'Sylas','Vi':'Vi','Zyra':'Zyra',
+  'Darius':'Darius','Ekko':'Ekko','Graves':'Graves','Illaoi':'Illaoi',
+  'Jhin':'Jhin','LeBlanc':'Leblanc','Naafiri':'Naafiri','Rhaast':'Kayn',
+  'Shyvana':'Shyvana','Skarner':'Skarner','Twisted Fate':'TwistedFate',
+  'Vayne':'Vayne','Veigar':'Veigar',
+  'Braum':'Braum','Draven':'Draven','Elise':'Elise','Fiddlesticks':'Fiddlesticks',
+  'Galio':'Galio','Gragas':'Gragas','Jarvan IV':'JarvanIV','Jinx':'Jinx',
+  'Mordekaiser':'Mordekaiser','Rengar':'Rengar','Senna':'Senna','Varus':'Varus','Yuumi':'Yuumi',
+  'Annie':'Annie','Aphelios':'Aphelios','Brand':'Brand',"Cho'Gath":'Chogath',
+  'Leona':'Leona','Miss Fortune':'MissFortune','Neeko':'Neeko','Sejuani':'Sejuani',
+  'Vex':'Vex','Xayah':'Xayah','Zed':'Zed','Zeri':'Zeri','Ziggs':'Ziggs',
+  'Aurora':'Aurora','Garen':'Garen','Renekton':'Renekton','Samira':'Samira',
+  'Urgot':'Urgot','Viego':'Viego','Zac':'Zac',
+};
+function champImg(name) {
+  const k = CHAMP_KEY[name];
+  return k ? `${DD}${k}.png` : null;
+}
+const ITEM_SHORT = {
+  'Infinity Edge':'IE',"Guinsoo's Rageblade":'GRB','Last Whisper':'LW',
+  'Bloodthirster':'BT','Blue Buff':'BB',"Warmog's Armor":'WA',
+  'Shojin':'SJ','Hextech Gunblade':'GB','Giant Slayer':'GS',
+  "Nashor's Tooth":'NT','Sunfire Cape':'SC','Dragon Claw':'DC',
+  "Bramble Vest":'BV','Gargoyle Stoneplate':'GS',"Redemption":'RE',
+  "Runaan's Hurricane":'RH','Rabadon Deathcap':'RDC',
+  "Titan's Resolve":'TR',"Jeweled Gauntlet":'JG',
+};
+function itemPip(name) {
+  const abbr = ITEM_SHORT[name] || name.split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,3);
+  return `<span class="item-pip" title="${name}">${abbr}</span>`;
+}
+
+// META_COMPS reference for tier badges
+const META_COMPS = [
+  {name:'LeBlanc Reroll',tier:'S'},{name:'7 Exotech Zeri',tier:'S'},
+  {name:'Vayne Reroll Vanguard/Slayer',tier:'A'},{name:'8 Techie Veigar',tier:'A'},
+  {name:'7 Anima Squad',tier:'A'},{name:'Twisted Fate Syndicate/Rapidfire',tier:'A'},
+  {name:'Nitro Reroll Jhin',tier:'B'},{name:'Street Demon Samira',tier:'B'},
+];
+
+// ============================================================================
+// INIT
+// ============================================================================
+document.getElementById('settings-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('settings-overlay')) closeSettings();
+});
+
+(async () => {
+  const cfg = await fetch('/api/config').then(r => r.json()).catch(() => ({}));
+  pollingInterval = cfg.interval || 5;
+  startPolling();
+  if (!cfg.api_key && !cfg.use_mock) {
+    openSettings();
+  }
+})();
+
+// ============================================================================
+// BOARD EDITOR
+// ============================================================================
+
+let boardGrid         = Array.from({length:4}, () => Array(7).fill(null));
+let benchList         = Array(9).fill(null);
+let selectedCell      = null; // {type:'board'|'bench', row?, col?, idx?}
+let posDebounce       = null;
+let lastPosAdviceTime = 0;
+
+const COST_CLASS = n => `cost${Math.min(n||1,5)}`;
+const ROW_LABELS = ['Frente','  2ª  ','  3ª  ','  Trás'];
+
+function boardIsOpen() {
+  return document.getElementById('board-overlay').classList.contains('open');
+}
+
+function schedulePositioning(delayMs = 1500) {
+  clearTimeout(posDebounce);
+  posDebounce = setTimeout(() => {
+    if (boardIsOpen()) requestPositioningAdvice();
+  }, delayMs);
+}
+
+function openBoard() {
+  if (currentState) resetBoardFromState();
+  renderBoardGrid();
+  renderBenchRow();
+  document.getElementById('board-overlay').classList.add('open');
+  if (currentState) schedulePositioning(300); // análise imediata ao abrir
+}
+function closeBoard() {
+  document.getElementById('board-overlay').classList.remove('open');
+  selectedCell = null;
+}
+document.getElementById('board-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('board-overlay')) closeBoard();
+});
+
+function resetBoardFromState() {
+  boardGrid = Array.from({length:4}, () => Array(7).fill(null));
+  benchList = Array(9).fill(null);
+  if (!currentState) return;
+  (currentState.board || []).forEach((u, i) => {
+    const r = Math.floor(i / 7), c = i % 7;
+    if (r < 4) boardGrid[r][c] = u;
+  });
+  (currentState.bench || []).forEach((u, i) => { if (i < 9) benchList[i] = u; });
+  renderBoardGrid();
+  renderBenchRow();
+}
+
+function cellInnerHTML(unit) {
+  if (!unit) return '';
+  const img   = champImg(unit.name);
+  const init  = unit.name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+  const short = unit.name.length > 9 ? unit.name.slice(0,8)+'…' : unit.name;
+  const stars = (unit.tier||1) > 1 ? '★'.repeat(unit.tier) : '';
+  const items = (unit.items||[]).map(itemPip).join('');
+  const noImgStyle = img ? ' style="display:none"' : '';
+  const imgTag = img ? `<img class="ci" src="${img}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '';
+  return `${imgTag}
+          <div class="ci-none"${noImgStyle}>${init}</div>
+          ${stars ? `<span class="cs">${stars}</span>` : ''}
+          <div class="co"><span class="cn">${short}</span>${items ? `<div class="ci-items">${items}</div>` : ''}</div>`;
+}
+
+function renderBoardGrid() {
+  const el = document.getElementById('tft-board-grid');
+  if (!el) return;
+  // Display order: row3 (back) on top, row0 (front) at bottom
+  el.innerHTML = [3,2,1,0].map((displayRow, ri) => {
+    const isOffset = displayRow % 2 === 0; // rows 0 and 2 are offset
+    const cells = Array.from({length:7}, (_, ci) => {
+      const unit  = boardGrid[displayRow][ci];
+      const isSel = selectedCell?.type==='board' && selectedCell.row===displayRow && selectedCell.col===ci;
+      const cc    = unit ? COST_CLASS(unit.cost) : '';
+      return `<div class="tft-cell ${cc}${isSel?' selected':''}"
+                   onclick="onBoardClick(${displayRow},${ci})"
+                   title="${unit?unit.name:'(vazio)'}">
+                ${cellInnerHTML(unit)}
+              </div>`;
+    }).join('');
+    return `<div class="board-row${isOffset?' offset':''}">
+              <span class="row-label">${ROW_LABELS[3-displayRow]}</span>
+              ${cells}
+            </div>`;
+  }).join('');
+}
+
+function renderBenchRow() {
+  const el = document.getElementById('tft-bench-row');
+  if (!el) return;
+  el.innerHTML = Array.from({length:9}, (_, i) => {
+    const unit  = benchList[i];
+    const isSel = selectedCell?.type==='bench' && selectedCell.idx===i;
+    const cc    = unit ? COST_CLASS(unit.cost) : '';
+    return `<div class="bench-cell${unit?' filled':''}${isSel?' selected':''} ${cc}"
+                 onclick="onBenchClick(${i})"
+                 title="${unit?unit.name:'(vazio)'}">
+              ${cellInnerHTML(unit)}
+            </div>`;
+  }).join('');
+}
+
+function onBoardClick(row, col) {
+  const clicked = boardGrid[row][col];
+  if (!selectedCell) {
+    if (!clicked) return; // nothing to select in empty cell
+    selectedCell = {type:'board', row, col};
+  } else if (selectedCell.type === 'board') {
+    const fromUnit = boardGrid[selectedCell.row][selectedCell.col];
+    boardGrid[selectedCell.row][selectedCell.col] = clicked;
+    boardGrid[row][col] = fromUnit;
+    selectedCell = null;
+  } else { // from bench
+    const fromUnit = benchList[selectedCell.idx];
+    benchList[selectedCell.idx] = clicked;
+    boardGrid[row][col] = fromUnit;
+    selectedCell = null;
+  }
+  renderBoardGrid(); renderBenchRow();
+  schedulePositioning(1500);
+}
+
+function onBenchClick(idx) {
+  const clicked = benchList[idx];
+  if (!selectedCell) {
+    if (!clicked) return;
+    selectedCell = {type:'bench', idx};
+  } else if (selectedCell.type === 'board') {
+    const fromUnit = boardGrid[selectedCell.row][selectedCell.col];
+    boardGrid[selectedCell.row][selectedCell.col] = clicked;
+    benchList[idx] = fromUnit;
+    selectedCell = null;
+  } else {
+    const fromUnit = benchList[selectedCell.idx];
+    benchList[selectedCell.idx] = clicked;
+    benchList[idx] = fromUnit;
+    selectedCell = null;
+  }
+  renderBoardGrid(); renderBenchRow();
+  schedulePositioning(1500);
+}
+
+function buildBoardLayout() {
+  return [3,2,1,0].map((r, i) => {
+    const cells = boardGrid[r].map(u => u ? `${u.name}${'★'.repeat(u.tier||1)}` : '[ ]');
+    return `${ROW_LABELS[3-r].trim()}: ${cells.join(' | ')}`;
+  }).join('\n') +
+  (() => { const b = benchList.filter(Boolean).map(u=>`${u.name}★${u.tier||1}`).join(', '); return b ? `\nBanco: ${b}` : ''; })();
+}
+
+async function requestPositioningAdvice() {
+  const textEl = document.getElementById('pos-advice-text');
+  if (!currentState) { textEl.textContent = 'Sem estado de jogo disponível.'; return; }
+
+  textEl.innerHTML = '<span style="color:var(--golddim)">Analisando posicionamento...</span>';
+
+  try {
+    const res  = await fetch('/api/positioning', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ state: currentState, boardLayout: buildBoardLayout() }),
+    });
+    const data = await res.json();
+    textEl.style.color = data.ok ? 'var(--text)' : 'var(--red)';
+    textEl.textContent = data.ok ? data.advice : data.error;
+  } catch(e) {
+    textEl.style.color = 'var(--red)';
+    textEl.textContent = 'Erro: ' + e.message;
+  }
+}
+</script>
+</body>
+</html>
